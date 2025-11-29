@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bedroom LED Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .controls {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .scheme-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .scheme-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        
+        .scheme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .scheme-btn.active {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+            transform: scale(1.05);
+        }
+        
+        .room-preview {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        
+        .room-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #3a3a3a;
+        }
+        
+        .ceiling {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25%;
+            transition: background-color 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .walls {
+            position: absolute;
+            top: 25%;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: #3a3a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bed {
+            width: 200px;
+            height: 120px;
+            background: linear-gradient(135deg, #4a4a4a 0%, #2a2a2a 100%);
+            border-radius: 10px;
+            position: relative;
+            transition: box-shadow 0.8s ease, border 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            border: 3px solid transparent;
+        }
+        
+        .floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25%;
+            transition: background-color 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .color-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .color-card {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+        
+        .color-card h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .color-swatch {
+            width: 100%;
+            height: 60px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        .rgb-values {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        .custom-controls {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .custom-controls h3 {
+            margin-bottom: 15px;
+        }
+        
+        .zone-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .zone-control {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .zone-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ccc;
+        }
+        
+        .zone-control input[type="range"] {
+            width: 100%;
+            margin: 5px 0;
+        }
+        
+        .slider-container {
+            margin: 8px 0;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #4a4a4a;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .scheme-name {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+        
+        .scheme-description {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Bedroom LED Color Visualizer 💡</h1>
+        
+        <div class="controls">
+            <h2 style="margin-bottom: 15px;">Choose a Color Scheme:</h2>
+            <div class="scheme-buttons" id="schemeButtons"></div>
+        </div>
+        
+        <div class="room-preview">
+            <h2 class="scheme-name" id="schemeName">Your Original Setup</h2>
+            <p class="scheme-description" id="schemeDesc">Purple ceiling + Sea breeze floor + Yellowish bed</p>
+            
+            <div class="room-container">
+                <div class="ceiling" id="ceiling">CEILING</div>
+                <div class="walls">
+                    <div class="bed" id="bed">BED</div>
+                </div>
+                <div class="floor" id="floor">FLOOR</div>
+            </div>
+            
+            <div class="color-info">
+                <div class="color-card" style="border-color: #8a2be2">
+                    <h3>🛏️ Bed</h3>
+                    <div class="color-swatch" id="bedSwatch"></div>
+                    <div class="rgb-values" id="bedRGB"></div>
+                </div>
+                <div class="color-card" style="border-color: #00ffcc">
+                    <h3>🌊 Floor</h3>
+                    <div class="color-swatch" id="floorSwatch"></div>
+                    <div class="rgb-values" id="floorRGB"></div>
+                </div>
+                <div class="color-card" style="border-color: #ffd700">
+                    <h3>☁️ Ceiling</h3>
+                    <div class="color-swatch" id="ceilingSwatch"></div>
+                    <div class="rgb-values" id="ceilingRGB"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="custom-controls">
+            <h3>🎨 Create Your Own Custom Colors:</h3>
+            <div class="zone-controls">
+                <div class="zone-control">
+                    <label><strong>🛏️ Bed</strong></label>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Red</span><span id="bedR-val">255</span></div>
+                        <input type="range" id="bedR" min="0" max="255" value="255">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Green</span><span id="bedG-val">200</span></div>
+                        <input type="range" id="bedG" min="0" max="255" value="200">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Blue</span><span id="bedB-val">100</span></div>
+                        <input type="range" id="bedB" min="0" max="255" value="100">
+                    </div>
+                </div>
+                
+                <div class="zone-control">
+                    <label><strong>🌊 Floor</strong></label>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Red</span><span id="floorR-val">0</span></div>
+                        <input type="range" id="floorR" min="0" max="255" value="0">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Green</span><span id="floorG-val">255</span></div>
+                        <input type="range" id="floorG" min="0" max="255" value="255">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Blue</span><span id="floorB-val">200</span></div>
+                        <input type="range" id="floorB" min="0" max="255" value="200">
+                    </div>
+                </div>
+                
+                <div class="zone-control">
+                    <label><strong>☁️ Ceiling</strong></label>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Red</span><span id="ceilingR-val">138</span></div>
+                        <input type="range" id="ceilingR" min="0" max="255" value="138">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Green</span><span id="ceilingG-val">43</span></div>
+                        <input type="range" id="ceilingG" min="0" max="255" value="43">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label"><span>Blue</span><span id="ceilingB-val">226</span></div>
+                        <input type="range" id="ceilingB" min="0" max="255" value="226">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const schemes = [
+            {
+                name: "Your Original Setup",
+                desc: "Purple ceiling + Sea breeze floor + Yellowish bed",
+                bed: [255, 200, 100],
+                floor: [0, 255, 200],
+                ceiling: [138, 43, 226]
+            },
+            {
+                name: "Sunset Vibes 🌅",
+                desc: "Romantic, warm, sunset-inspired",
+                bed: [255, 100, 150],
+                floor: [180, 0, 255],
+                ceiling: [255, 80, 0]
+            },
+            {
+                name: "Ocean Depths 🌊",
+                desc: "Ultra calming, perfect for sleep",
+                bed: [0, 180, 180],
+                floor: [0, 200, 255],
+                ceiling: [0, 50, 150]
+            },
+            {
+                name: "Forest Dreams 🌲",
+                desc: "Natural, peaceful, grounding",
+                bed: [255, 240, 200],
+                floor: [100, 255, 180],
+                ceiling: [0, 100, 50]
+            },
+            {
+                name: "Cyberpunk 🎮",
+                desc: "Futuristic, energetic, vaporwave",
+                bed: [0, 255, 255],
+                floor: [0, 100, 255],
+                ceiling: [255, 0, 150]
+            },
+            {
+                name: "Warm Cozy 🔥",
+                desc: "Like a fireplace, intimate",
+                bed: [255, 180, 0],
+                floor: [200, 30, 0],
+                ceiling: [255, 140, 60]
+            },
+            {
+                name: "Northern Lights 🌌",
+                desc: "Magical, ethereal, stunning",
+                bed: [0, 200, 255],
+                floor: [0, 255, 100],
+                ceiling: [138, 43, 226]
+            },
+            {
+                name: "Lavender Dreams 💜",
+                desc: "Romantic, soft, relaxing",
+                bed: [255, 150, 180],
+                floor: [255, 180, 200],
+                ceiling: [180, 120, 255]
+            },
+            {
+                name: "Desert Sunset 🏜️",
+                desc: "Warm, natural, grounding",
+                bed: [255, 80, 80],
+                floor: [255, 220, 100],
+                ceiling: [255, 100, 40]
+            },
+            {
+                name: "Monochrome Blue 💙",
+                desc: "Cohesive, sophisticated, calming",
+                bed: [100, 200, 255],
+                floor: [0, 150, 255],
+                ceiling: [0, 50, 150]
+            },
+            {
+                name: "Sleep Mode 😴",
+                desc: "Very dim, warm, sleepy",
+                bed: [80, 40, 0],
+                floor: [30, 0, 0],
+                ceiling: [50, 20, 0]
+            },
+            {
+                name: "Morning Energy ☀️",
+                desc: "Energizing, wake you up",
+                bed: [255, 240, 220],
+                floor: [255, 255, 200],
+                ceiling: [255, 200, 150]
+            },
+            {
+                name: "Romance Mode 🔥❤️",
+                desc: "Intimate, sensual, passionate",
+                bed: [255, 0, 60],
+                floor: [80, 0, 40],
+                ceiling: [200, 0, 80]
+            },
+            {
+                name: "Neon Tokyo 🗼",
+                desc: "Blade Runner vibes, neon city",
+                bed: [255, 0, 255],
+                floor: [0, 255, 255],
+                ceiling: [255, 20, 147]
+            },
+            {
+                name: "Deep Space 🚀",
+                desc: "Cosmic, mysterious, infinite",
+                bed: [75, 0, 130],
+                floor: [25, 25, 112],
+                ceiling: [72, 61, 139]
+            },
+            {
+                name: "Tropical Paradise 🌴",
+                desc: "Beach vibes, vacation mode",
+                bed: [255, 215, 0],
+                floor: [0, 206, 209],
+                ceiling: [255, 127, 80]
+            },
+            {
+                name: "Vampire Den 🧛",
+                desc: "Dark, gothic, dramatic",
+                bed: [139, 0, 0],
+                floor: [25, 25, 25],
+                ceiling: [85, 0, 85]
+            },
+            {
+                name: "Cotton Candy 🍭",
+                desc: "Soft, sweet, playful",
+                bed: [255, 183, 197],
+                floor: [179, 158, 255],
+                ceiling: [255, 218, 224]
+            },
+            {
+                name: "Fire & Ice ❄️🔥",
+                desc: "Contrast of hot and cold",
+                bed: [255, 69, 0],
+                floor: [0, 191, 255],
+                ceiling: [255, 140, 105]
+            },
+            {
+                name: "Emerald Cave 💎",
+                desc: "Mystical, treasure-like, rare",
+                bed: [0, 201, 87],
+                floor: [0, 105, 62],
+                ceiling: [80, 200, 120]
+            },
+            {
+                name: "Midnight Oil 🌙",
+                desc: "Late night focus, study mode",
+                bed: [100, 149, 237],
+                floor: [25, 25, 112],
+                ceiling: [72, 61, 139]
+            },
+            {
+                name: "Cherry Blossom 🌸",
+                desc: "Japanese zen, peaceful spring",
+                bed: [255, 192, 203],
+                floor: [255, 240, 245],
+                ceiling: [255, 182, 193]
+            },
+            {
+                name: "Rave Cave 🎵",
+                desc: "Party hard, EDM festival",
+                bed: [57, 255, 20],
+                floor: [255, 0, 255],
+                ceiling: [0, 255, 255]
+            },
+            {
+                name: "Autumn Cabin 🍂",
+                desc: "Fall colors, cozy harvest",
+                bed: [210, 105, 30],
+                floor: [139, 69, 19],
+                ceiling: [255, 140, 0]
+            },
+            {
+                name: "Arctic Frost ❄️",
+                desc: "Cool, crisp, winter wonderland",
+                bed: [240, 248, 255],
+                floor: [176, 224, 230],
+                ceiling: [173, 216, 230]
+            },
+            {
+                name: "Lava Lamp 🌋",
+                desc: "Psychedelic 70s vibes",
+                bed: [255, 0, 255],
+                floor: [255, 105, 180],
+                ceiling: [255, 69, 0]
+            },
+            {
+                name: "Matrix Code 💚",
+                desc: "Hacker mode, digital rain",
+                bed: [0, 255, 0],
+                floor: [0, 100, 0],
+                ceiling: [50, 205, 50]
+            },
+            {
+                name: "Royal Palace 👑",
+                desc: "Luxurious, regal, sophisticated",
+                bed: [218, 165, 32],
+                floor: [128, 0, 128],
+                ceiling: [75, 0, 130]
+            }
+        ];
+        
+        let currentScheme = 0;
+        
+        function updateColors(bed, floor, ceiling) {
+            const bedEl = document.getElementById('bed');
+            const floorEl = document.getElementById('floor');
+            const ceilingEl = document.getElementById('ceiling');
+            
+            // Bed gets a backlight glow effect (like your orange backlight)
+            bedEl.style.boxShadow = `0 0 60px rgb(${bed[0]}, ${bed[1]}, ${bed[2]}), 
+                                      0 0 100px rgb(${bed[0]}, ${bed[1]}, ${bed[2]}),
+                                      inset 0 0 20px rgba(${bed[0]}, ${bed[1]}, ${bed[2]}, 0.3)`;
+            bedEl.style.border = `3px solid rgb(${bed[0]}, ${bed[1]}, ${bed[2]})`;
+            
+            // Floor gets LED strip effect
+            floorEl.style.backgroundColor = `rgb(${floor[0]}, ${floor[1]}, ${floor[2]})`;
+            floorEl.style.boxShadow = `0 -20px 40px rgba(${floor[0]}, ${floor[1]}, ${floor[2]}, 0.6)`;
+            
+            // Ceiling gets perimeter LED effect
+            ceilingEl.style.backgroundColor = `rgb(${ceiling[0]}, ${ceiling[1]}, ${ceiling[2]})`;
+            ceilingEl.style.boxShadow = `0 20px 40px rgba(${ceiling[0]}, ${ceiling[1]}, ${ceiling[2]}, 0.6)`;
+            
+            document.getElementById('bedSwatch').style.backgroundColor = `rgb(${bed[0]}, ${bed[1]}, ${bed[2]})`;
+            document.getElementById('floorSwatch').style.backgroundColor = `rgb(${floor[0]}, ${floor[1]}, ${floor[2]})`;
+            document.getElementById('ceilingSwatch').style.backgroundColor = `rgb(${ceiling[0]}, ${ceiling[1]}, ${ceiling[2]})`;
+            
+            document.getElementById('bedRGB').textContent = `RGB(${bed[0]}, ${bed[1]}, ${bed[2]})`;
+            document.getElementById('floorRGB').textContent = `RGB(${floor[0]}, ${floor[1]}, ${floor[2]})`;
+            document.getElementById('ceilingRGB').textContent = `RGB(${ceiling[0]}, ${ceiling[1]}, ${ceiling[2]})`;
+        }
+        
+        function setScheme(index) {
+            currentScheme = index;
+            const scheme = schemes[index];
+            
+            document.getElementById('schemeName').textContent = scheme.name;
+            document.getElementById('schemeDesc').textContent = scheme.desc;
+            
+            updateColors(scheme.bed, scheme.floor, scheme.ceiling);
+            
+            // Update sliders
+            document.getElementById('bedR').value = scheme.bed[0];
+            document.getElementById('bedG').value = scheme.bed[1];
+            document.getElementById('bedB').value = scheme.bed[2];
+            document.getElementById('floorR').value = scheme.floor[0];
+            document.getElementById('floorG').value = scheme.floor[1];
+            document.getElementById('floorB').value = scheme.floor[2];
+            document.getElementById('ceilingR').value = scheme.ceiling[0];
+            document.getElementById('ceilingG').value = scheme.ceiling[1];
+            document.getElementById('ceilingB').value = scheme.ceiling[2];
+            
+            updateSliderValues();
+            
+            // Update button states
+            document.querySelectorAll('.scheme-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+        }
+        
+        function updateSliderValues() {
+            ['bed', 'floor', 'ceiling'].forEach(zone => {
+                ['R', 'G', 'B'].forEach(color => {
+                    const slider = document.getElementById(`${zone}${color}`);
+                    const label = document.getElementById(`${zone}${color}-val`);
+                    label.textContent = slider.value;
+                });
+            });
+        }
+        
+        function updateFromSliders() {
+            const bed = [
+                parseInt(document.getElementById('bedR').value),
+                parseInt(document.getElementById('bedG').value),
+                parseInt(document.getElementById('bedB').value)
+            ];
+            const floor = [
+                parseInt(document.getElementById('floorR').value),
+                parseInt(document.getElementById('floorG').value),
+                parseInt(document.getElementById('floorB').value)
+            ];
+            const ceiling = [
+                parseInt(document.getElementById('ceilingR').value),
+                parseInt(document.getElementById('ceilingG').value),
+                parseInt(document.getElementById('ceilingB').value)
+            ];
+            
+            updateColors(bed, floor, ceiling);
+            updateSliderValues();
+            
+            document.getElementById('schemeName').textContent = "Custom Colors 🎨";
+            document.getElementById('schemeDesc').textContent = "Your own unique creation!";
+            
+            document.querySelectorAll('.scheme-btn').forEach(btn => btn.classList.remove('active'));
+        }
+        
+        // Create scheme buttons
+        const buttonsContainer = document.getElementById('schemeButtons');
+        schemes.forEach((scheme, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'scheme-btn';
+            btn.textContent = scheme.name;
+            btn.onclick = () => setScheme(index);
+            buttonsContainer.appendChild(btn);
+        });
+        
+        // Add event listeners to sliders
+        ['bedR', 'bedG', 'bedB', 'floorR', 'floorG', 'floorB', 'ceilingR', 'ceilingG', 'ceilingB'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateFromSliders);
+        });
+        
+        // Set initial scheme
+        setScheme(0);
+    </script>
+</body>
+</html>
